@@ -1,7 +1,8 @@
 # Builds and tests Zorbash's terminal edition for Windows: the console
 # backend (src/terminal.cpp, the _WIN32 sections) built with MSYS2's UCRT64
-# clang, as upstream builds for Windows (asciiverse/build.sh), staged as
-# zorbash-x86_64-pc-windows-gnu.zip (zorbash.exe, the few MSYS2 DLLs it
+# clang, as upstream builds for Windows (asciiverse/build.sh), and for ARM64
+# with CLANGARM64's clang on windows-11-arm, staged as
+# zorbash-<target>.zip (zorbash.exe, the few MSYS2 DLLs it
 # links, licence and notes), then played by asciiverse/smoke.py:
 #   - on Windows, in a ConPTY console of 100x30, run from the unpacked
 #     folder with nothing else on PATH;
@@ -29,35 +30,40 @@ on:
 
 env:
   ID: zorbash
-  TARGET: x86_64-pc-windows-gnu
 
 jobs:
   build:
-    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-gnu, runner: windows-2022, msystem: UCRT64 }
+          # ARM64: MSYS2's LLVM environment (clang, libc++)
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, msystem: CLANGARM64 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      TARGET: ${{ matrix.target }}
     defaults:
       run:
         shell: msys2 {0}
     steps:
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.ref }}
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: UCRT64
+          msystem: ${{ matrix.msystem }}
           update: true
           install: >-
             git make file zip
-            mingw-w64-ucrt-x86_64-clang
-            mingw-w64-ucrt-x86_64-lld
-            mingw-w64-ucrt-x86_64-binutils
-            mingw-w64-ucrt-x86_64-cmake
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-pkgconf
-            mingw-w64-ucrt-x86_64-python
-            mingw-w64-ucrt-x86_64-gettext-runtime
-            mingw-w64-ucrt-x86_64-zlib
-            mingw-w64-ucrt-x86_64-SDL2_mixer
+          pacboy: >-
+            clang:p lld:p cmake:p ninja:p pkgconf:p python:p
+            gettext-runtime:p zlib:p SDL2_mixer:p binutils:p
 
       - name: Build
         env:
@@ -76,6 +82,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          # x64 Python on the ARM64 runner too (emulated): pywinpty has
+          # x64 wheels; the game itself runs natively
+          architecture: x64
 
       - name: Smoke test in a Windows console (ConPTY)
         shell: pwsh
@@ -95,6 +104,8 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     continue-on-error: true
+    env:
+      TARGET: x86_64-pc-windows-gnu
     steps:
       - uses: actions/checkout@v4
         with:

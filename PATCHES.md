@@ -90,6 +90,16 @@ header for `<cmath>` and `<mutex>`.
   elsewhere, and `zorbash.exe` needs only Windows' own DLLs (should a later
   MSYS2 bring one in, `asciiverse/stage.sh` puts it beside the exe).
   OpenGL is the system's `opengl32.dll`, never called.
+- Windows ARM64 (`aarch64-pc-windows-gnu`, since v0.2.6+20261109-av.3):
+  built natively on a windows-11-arm runner in MSYS2's CLANGARM64 shell.
+  `build/build.sh` takes its MSYS2 folder from `MINGW_PREFIX` (upstream
+  fixes it at `ucrt64`) and, in the LLVM environments, does not ask for
+  libstdc++ (they have libc++, linked statically by `-static-libstdc++`);
+  `asciiverse/stage.sh` looks for DLLs under that same folder.
+- macOS archives in v0.2.6+20261109-av.3 are carried over unchanged from
+  v0.2.6+20261109-av.2 (Mac runners oversubscribed; no Mac-side change).
+  release.yml's macos-carry job downloads them; the real macos job is kept,
+  switched off.
 - `asciiverse/smoke.py`: plays a built game in a 100x30 pseudo-terminal
   (title screen, a new game's first level, the robot, Ctrl-C, exit 0),
   with sound off and saves in a scratch folder. The Windows workflow runs

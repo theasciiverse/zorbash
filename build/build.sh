@@ -32,6 +32,12 @@ MINGW_PKG_TYPE=mingw-w64
 MINGW_TYPE=ucrt64
 MINGW_PKG_TYPE=mingw-w64-ucrt
 
+# Asciiverse: build in whichever MSYS2 environment this shell is (UCRT64 for
+# x64, CLANGARM64 for ARM64)
+if [ -n "${MINGW_PREFIX:-}" ]; then
+  MINGW_TYPE=${MINGW_PREFIX#/}
+fi
+
 # Determine OS platform
 # https://askubuntu.com/questions/459402/how-to-know-if-the-running-platform-is-ubuntu-or-centos-with-help-of-a-bash-scri
 UNAME=$(uname | tr "[:upper:]" "[:lower:]")
@@ -343,7 +349,12 @@ case "$MY_OS_NAME" in
         LDLIBS+=" -funwind-tables"
         LDLIBS+=" -static-libstdc++"
         LDLIBS+=" -static-libgcc"
-        LDLIBS+=" -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic"
+        case "$MINGW_TYPE" in
+          # LLVM environments (CLANGARM64) have libc++, which -static-libstdc++
+          # already links statically, and no libstdc++
+          clang*) LDLIBS+=" -Wl,-Bstatic -lpthread -Wl,-Bdynamic" ;;
+          *) LDLIBS+=" -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic" ;;
+        esac
         LDLIBS+=" -lopengl32"
         LDLIBS+=" -lpthread"
         LDLIBS+=" /${MINGW_TYPE}/lib/libSDL2_mixer.a"
