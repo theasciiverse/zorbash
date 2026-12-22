@@ -96,8 +96,8 @@ header for `<cmath>` and `<mutex>`.
   fixes it at `ucrt64`) and, in the LLVM environments, does not ask for
   libstdc++ (they have libc++, linked statically by `-static-libstdc++`)
   but force-includes the standard headers the sources get from libstdc++
-  without naming them (cstdlib, cmath, algorithm, iterator, unordered_map,
-  mutex);
+  without naming them (`asciiverse/libcxx-includes.h`: cstdlib, cmath,
+  algorithm, iterator, unordered_map, mutex; C++ only);
   `asciiverse/stage.sh` looks for DLLs under that same folder.
 - macOS archives in v0.2.6+20261109-av.3 are carried over unchanged from
   v0.2.6+20261109-av.2 (Mac runners oversubscribed; no Mac-side change).

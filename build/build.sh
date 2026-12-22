@@ -355,7 +355,7 @@ case "$MY_OS_NAME" in
           clang*) LDLIBS+=" -Wl,-Bstatic -lpthread -Wl,-Bdynamic"
             # the sources lean on libstdc++ including these for them;
             # libc++ does not
-            C_FLAGS+=" -include cstdlib -include cmath -include algorithm -include iterator -include unordered_map -include mutex"
+            C_FLAGS+=" -include ../asciiverse/libcxx-includes.h"
             ;;
           *) LDLIBS+=" -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic" ;;
         esac
