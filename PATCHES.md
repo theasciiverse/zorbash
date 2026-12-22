@@ -90,16 +90,19 @@ header for `<cmath>` and `<mutex>`.
   elsewhere, and `zorbash.exe` needs only Windows' own DLLs (should a later
   MSYS2 bring one in, `asciiverse/stage.sh` puts it beside the exe).
   OpenGL is the system's `opengl32.dll`, never called.
-- Windows ARM64 (`aarch64-pc-windows-gnu`, since v0.2.6+20261109-av.3):
-  built natively on a windows-11-arm runner in MSYS2's CLANGARM64 shell.
+- Windows ARM64 (`aarch64-pc-windows-gnu`), not yet released: to be built
+  natively on a windows-11-arm runner in MSYS2's CLANGARM64 shell. Its
+  matrix entry in windows.yml is commented out: on 2026-12-22 it compiled
+  but did not link (CLANGARM64 has no libbfd or libiberty; nothing in the
+  game calls them, so the LLVM case now leaves them out, untested).
   `build/build.sh` takes its MSYS2 folder from `MINGW_PREFIX` (upstream
   fixes it at `ucrt64`) and, in the LLVM environments, does not ask for
-  libstdc++ (they have libc++, linked statically by `-static-libstdc++`)
+  libstdc++ or libbfd/libiberty (they have libc++, linked statically by `-static-libstdc++`)
   but force-includes the standard headers the sources get from libstdc++
   without naming them (`asciiverse/libcxx-includes.h`: cstdlib, cmath,
   algorithm, iterator, unordered_map, mutex; C++ only);
   `asciiverse/stage.sh` looks for DLLs under that same folder.
-- macOS archives in v0.2.6+20261109-av.3 are carried over unchanged from
+- macOS archives in the next release are carried over unchanged from
   v0.2.6+20261109-av.2 (Mac runners oversubscribed; no Mac-side change).
   release.yml's macos-carry job downloads them; the real macos job is kept,
   switched off.

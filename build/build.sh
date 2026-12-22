@@ -362,7 +362,11 @@ case "$MY_OS_NAME" in
         LDLIBS+=" -lopengl32"
         LDLIBS+=" -lpthread"
         LDLIBS+=" /${MINGW_TYPE}/lib/libSDL2_mixer.a"
-        LDLIBS+=" -L/${MINGW_TYPE}/lib/binutils -lbfd -lintl -ldbghelp -liberty -lz"
+        case "$MINGW_TYPE" in
+          # LLVM environments have no libbfd or libiberty; nothing calls them
+          clang*) LDLIBS+=" -lintl -ldbghelp -lz" ;;
+          *) LDLIBS+=" -L/${MINGW_TYPE}/lib/binutils -lbfd -lintl -ldbghelp -liberty -lz" ;;
+        esac
 
         if [ -f /${MINGW_TYPE}/lib/libunwind.a ]; then
           echo "#define HAVE_LIBUNWIND" >> $CONFIG_H
