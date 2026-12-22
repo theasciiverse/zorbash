@@ -352,7 +352,11 @@ case "$MY_OS_NAME" in
         case "$MINGW_TYPE" in
           # LLVM environments (CLANGARM64) have libc++, which -static-libstdc++
           # already links statically, and no libstdc++
-          clang*) LDLIBS+=" -Wl,-Bstatic -lpthread -Wl,-Bdynamic" ;;
+          clang*) LDLIBS+=" -Wl,-Bstatic -lpthread -Wl,-Bdynamic"
+            # the sources lean on libstdc++ including these for them;
+            # libc++ does not
+            C_FLAGS+=" -include cstdlib -include cmath -include algorithm -include iterator -include unordered_map -include mutex"
+            ;;
           *) LDLIBS+=" -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic" ;;
         esac
         LDLIBS+=" -lopengl32"
