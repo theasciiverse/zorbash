@@ -38,10 +38,8 @@ jobs:
       matrix:
         include:
           - { target: x86_64-pc-windows-gnu, runner: windows-2022, msystem: UCRT64 }
-          # ARM64: MSYS2's LLVM environment (clang, libc++). Off: three CI
-          # rounds got it compiling; the link fix (no -lbfd/-liberty there)
-          # is in build/build.sh but has not been run (PATCHES.md)
-          # - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, msystem: CLANGARM64 }
+          # ARM64: MSYS2's LLVM environment (clang, libc++)
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, msystem: CLANGARM64 }
     runs-on: ${{ matrix.runner }}
     env:
       TARGET: ${{ matrix.target }}
